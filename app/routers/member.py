@@ -13,6 +13,7 @@ router = APIRouter(prefix='/member', tags=['Member'])
 
 DB = Annotated[Session, Depends(get_db)]
 
+# CREATED BY ADRIAN S
 def findById(
     member_id: Annotated[int, Path(ge=1, le=2_147_483_647)], db: DB
 ) -> Member:
@@ -24,16 +25,19 @@ def findById(
 
 Exists = Annotated[Member, Depends(findById)]
 
+
+# CREATED BY ADRIAN S
 @router.get("", response_model=ApiResponse[list[MemberResponse]])
 def fetch(db: DB):
   return ApiResponse(message="Data berhasil dimuat", data=member.fetchAll(db))
 
+# CREATED BY ADRIAN S
+@router.get("/{member_id}", response_model=ApiResponse[MemberResponse])
+def fetchById(row: Exists):
+  return ApiResponse(message="Data berhasil dimuat", data=row)
+
+# CREATED BY ADRIAN S
 @router.post("/store", response_model=ApiResponse[MemberResponse], status_code=status.HTTP_201_CREATED)
 def store(data: MemberCreate, db: DB):
   row = member.store(db, data)
   return ApiResponse(message="Data berhasil ditambahkan", data=row)
-
-@router.delete("/{member_id}", response_model=ApiResponse[None])
-def destroy(row: Exists, db: DB):
-  member.delete(db, row)
-  return ApiResponse(message="Data berhasil dihapus")
