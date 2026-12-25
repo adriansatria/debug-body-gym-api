@@ -1,9 +1,15 @@
+# CREATED BY ADRIAN S
+
 from datetime import date
 
-from sqlalchemy import Date, ForeignKey, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Date, String, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from typing import TYPE_CHECKING
 
 from app.database import Base
+
+if TYPE_CHECKING:
+    from app.models.subscription import Subscription
 
 
 class Member(Base):
@@ -16,4 +22,7 @@ class Member(Base):
     join_date: Mapped[date] = mapped_column(
         Date, server_default=func.current_date()
     )
-    trainer_id: Mapped[int] = mapped_column(ForeignKey("trainers.trainer_id"))
+    trainer_id: Mapped[int]
+    subcriptions: Mapped[list["Subscription"]] = relationship(
+        order_by="Subscription.start_date.desc()", viewonly=True
+    )

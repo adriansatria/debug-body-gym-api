@@ -1,3 +1,5 @@
+# CREATED BY ADRIAN S
+
 from decimal import Decimal
 
 from sqlalchemy import Integer, Numeric, String, Text
