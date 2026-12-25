@@ -1,6 +1,6 @@
 # debug-body-gym-api
 
-REST API manajemen gym (member, trainer, paket membership, subscription, dan absensi) yang dibangun dengan **FastAPI** dan **SQLAlchemy 2.0** di atas database **PostgreSQL**.
+REST API manajemen gym (member, paket membership, dan subscription) yang dibangun dengan **FastAPI** dan **SQLAlchemy 2.0** di atas database **PostgreSQL**.
 
 ## Daftar Isi
 
@@ -92,7 +92,20 @@ def get_db():
 
 ### `app/models/`
 
-Model ORM SQLAlchemy 2.0 yang memetakan tabel database ke class Python. Satu file per tabel (`member.py`, `trainer.py`, `membership_plan.py`, `subscription.py`, `attendance.py`), dan `__init__.py` mengimpor semuanya agar seluruh tabel terdaftar di satu `MetaData` sehingga foreign key bisa di-resolve.
+Model ORM SQLAlchemy 2.0 yang memetakan tabel database ke class Python. Satu file per tabel (`member.py`, `membership_plan.py`, `subscription.py`), dan `__init__.py` mengimpor semuanya agar seluruh tabel terdaftar di satu `MetaData` sehingga foreign key bisa di-resolve.
+
+```python
+# app/models/__init__.py
+from app.models.member import Member
+from app.models.membership_plan import MembershipPlan
+from app.models.subscription import Subscription
+
+__all__ = [
+    "Member",
+    "MembershipPlan",
+    "Subscription",
+]
+```
 
 ```python
 # app/models/member.py
@@ -104,7 +117,7 @@ class Member(Base):
     email: Mapped[str | None] = mapped_column(String(100))
     phone: Mapped[str] = mapped_column(String(20))
     join_date: Mapped[date] = mapped_column(Date, server_default=func.current_date())
-    trainer_id: Mapped[int] = mapped_column(ForeignKey("trainers.trainer_id"))
+    trainer_id: Mapped[int]
 ```
 
 ### `app/schemas/`
@@ -212,16 +225,35 @@ DB_NAME=gym
 
 ## Menjalankan Aplikasi
 
+### 1. Virtual environment (venv)
+
 ```bash
-# 1. Buat & aktifkan virtual environment
+# Buat virtual environment (cukup sekali)
 python -m venv .venv
+
+# Aktifkan — macOS / Linux (zsh atau bash)
 source .venv/bin/activate
 
-# 2. Install dependency
-pip install -r requirements.txt
+# Aktifkan — Windows PowerShell
+# .venv\Scripts\Activate.ps1
 
-# 3. Jalankan server pengembangan
+# Setelah aktif, prompt diawali (.venv). Untuk keluar: deactivate
+```
+
+### 2. Install dependency
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Jalankan project
+
+```bash
+# Mode pengembangan dengan auto-reload
 fastapi dev app/main.py
+
+# Alternatif: langsung lewat uvicorn
+uvicorn app.main:app --reload
 ```
 
 Setelah berjalan, dokumentasi interaktif tersedia di:
