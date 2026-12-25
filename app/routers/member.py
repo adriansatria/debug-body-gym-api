@@ -41,3 +41,14 @@ def fetchById(row: Exists):
 def store(data: MemberCreate, db: DB):
   row = member.store(db, data)
   return ApiResponse(message="Data berhasil ditambahkan", data=row)
+
+# CREATED BY NATHAN F
+@router.put("/{member_id}", response_model=ApiResponse[MemberResponse])
+def update(row: Exists, data: MemberCreate, db: DB):
+  return ApiResponse(message="Data berhasil diubah", data=member.update(db, row, data))
+
+# CREATED BY NATHAN F
+@router.delete("/{member_id}", response_model=ApiResponse[None])
+def destroy(row: Exists, db: DB):
+  member.destroy(db, row)
+  return ApiResponse(message="Data berhasil dihapus")
