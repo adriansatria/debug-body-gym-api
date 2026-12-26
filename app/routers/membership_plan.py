@@ -33,6 +33,12 @@ Exists = Annotated[MembershipPlan, Depends(findById)]
 def fetch(db: DB):
   return ApiResponse(message="Data berhasil dimuat", data=membership_plan.fetchAll(db))
 
+# CREATED BY ADRIAN
+@router.post("/store", response_model=ApiResponse[MembershipPlanResponse], status_code=status.HTTP_201_CREATED)
+def store(data: MembershipPlanCreate, db: DB):
+  row = membership_plan.store(db, data)
+  return ApiResponse(message="Data berhasil dibuat", data=row)
+
 # CREATED BY NATHAN F
 @router.get("/{plan_id}", response_model=ApiResponse[MembershipPlanResponse])
 def fetchById(row: Exists):

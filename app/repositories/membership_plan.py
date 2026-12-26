@@ -16,6 +16,14 @@ def fetch(db: Session, plan_id: int) -> MembershipPlan | None:
   query = select(MembershipPlan).where(MembershipPlan.plan_id == plan_id)
   return db.scalars(query).first()
 
+# CREATED BY ADRIAN S
+def store(db: Session, data: MembershipPlanCreate) -> MembershipPlan:
+  row = MembershipPlan(**data.model_dump(exclude_unset=True))
+  db.add(row)
+  db.commit()
+  db.refresh(row)
+  return row
+
 # CREATED BY NATHAN F
 def update(db: Session, row: MembershipPlan, data: MembershipPlanCreate) -> MembershipPlan:
   for field, value in data.model_dump().items():
