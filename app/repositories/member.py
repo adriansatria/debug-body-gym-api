@@ -25,3 +25,16 @@ def store(db: Session, data: MemberCreate) -> Member:
   db.commit()
   db.refresh(row)
   return row
+
+# CREATED BY NATHAN F
+def update(db: Session, row: Member, data: MemberCreate) -> Member:
+  for field, value in data.model_dump(exclude_unset=True).items():
+    setattr(row, field, value)
+  db.commit()
+  db.refresh(row)
+  return row
+
+# CREATED BY NATHAN F
+def destroy(db: Session, row: Member) -> None:
+  db.delete(row)
+  db.commit()
